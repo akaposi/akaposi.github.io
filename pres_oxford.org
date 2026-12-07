@@ -1,0 +1,225 @@
+* The theory of signatures approach
+** Intro
+- Thank you for trusting me with setting the scene of the workshop
+  (actually Owen on Thursday)
+- Stop me anytime for questions and corrections
+- Plan: context, some results from András' thesis
+- Lots of type theory
+** Dictionary: inductive types and algebraic theories
+| specification of a QIIT                        | signature for a GAT                            |
+| type formation rule                            | sort                                           |
+| (point) constructor                            | operation                                      |
+| equality/path constructor                      | equation                                       |
+| motives and methods for the iterator           | algebra/model                                  |
+| motives and methods for the ind.princ/dep.elim | displayed/dependent model                      |
+| the QIIT itself                                | initial model/syntax                           |
+| iterator                                       | \                                              |
+| β rules                                        | / morphism from the initial model              |
+| η rule                                         | uniqueness of the morphism from the init.model |
+| ind.princ/dep.elim                             | dep.morphism from the syntax to the dep.model  |
+| strict positivity                              | being algebraic                                |
+(type theoretic metatheory)
+** 1,2-theories
+- theory / 1-theory:
+  - Peano natural numbers
+  - monoid, group, untyped combinator calculus
+  - simply typed combinator calculus, category
+  - untyped lambda calculus, MLTT
+  - field
+  - Peano arithmetic, ZFC
+- each theory comes equipped with something like:
+  - notions of model, homomorphism
+  - this usually assembles into a category of models with extra stuff:
+    - products of models, quotients of models, etc
+    - AT: HSP; quotient maps are surjective
+    - EAT: locally presentable category (Gabriel-Ulmer)
+- 2-theory / doctrine / class of (algebraic) theory:
+  - single sorted AT without equations (inductive type)
+  - single sorted AT
+  - GAT, EAT
+  - SOGAT
+  - geometric theory
+  - first order theory
+** approaches for defining 2-theories
+syntactic signature <---> ToS <---> presentation-independent
+- for AT:
+  - syntactic signature:
+    1. numops : ℕ → ℕ
+    data Tree (n:ℕ) : Set
+      op : (i:ℕ) → Fin (numops i) → (Fin i → Tree n) → Tree n
+      var : Fin n → Tree n
+    2. a set of (n:ℕ) × Tree n × Tree n
+  - presentation-independent:
+    - category with finite products = Lawvere theory
+    - finitary monad on Set
+  - theory of signatures
+    - ToS is a type theory with the following rules:
+
+            x:Car⊢A    u, v : Car  f:Π(x:Car).A  u:Car
+      ───  ──────────  ──────────  ───────────────────
+      Car  Π(x:Car).A    Eq u v       f·u : A[x↦u]
+
+        x:Car ⊢ t : A        u:Car      e : Eq u v
+      ─────────────────  ─────────────  ────────── + β,η,UIP
+      λx.t : Π(x:Car).A  refl : Eq u u    u = v
+      
+    - signature = context in the syntax of ToS
+
+      (abbreviation A⇒B := Π(_:A).B)
+
+      example contexts:
+      - zero:Car, suc:Car⇒Car
+      - zero:Car, suc:Car⇒Car, pred:Car⇒Car, Π(i:Car).Eq (suc·(pred·i)) i, Π(i:Car).Eq (pred·(suc·i)) i
+      - app:Car⇒Car⇒Car, K:Car, S:Car, Π(u:Car).Π(v:Car).Eq (app·(app·K·u)·v) u,
+                                       Π(u:Car).Π(v:Car).Π(w:Car).Eq (app·(app·(app·S·u)·v)·w) (app·(app·u·w)·(app·v·w))
+- alternatives:
+  - uniform families a.k.a. Awodey-Frey-Speight Church encoding
+    (Bezem-Coquand-Dybjer-Escardo 2021)
+  - cell structures (Huang-Angiuli LICS 2026)
+  - finitely complete cat with exponentiable morphism
+    (Uemura 2022, Avrillon-Kaposi-Lafont-Najmaei-Rosain 2027)
+- features of ToS:
+  - close to syntactic, readable
+  - syntax-independent
+    - initial model can be Church encoded
+    - large but why not?
+  - presentation
+  - implementation in proof assistants (IITs in Rocq?)
+  - methods for the semantics of type theory can be used to do universal algebra
+    - e.g. set/standard model provides notion of algebra
+    - e.g. unary semantic parametricity model gives motives and
+      methods of the eliminator
+      - Kaposi thesis 2016, signature = context
+      - Carette-O'Connor 2012: theory presentation combinators
+      - LF (Harper-Honsell-Plotkin 1992, Martin-Löf 1983 Siena)
+** ToS of finitary GATs
+CwF (Con,Sub,Ty,Tm,...) equipped with:
+  U    : Ty Γ
+  El   : Tm Γ U → Ty Γ
+  Π    : (a:Tm Γ U) → Ty (Γ▹El a) → Ty Γ
+  lam  : Tm (Γ▹El a) B ≅ Tm Γ (Π a B) : app
+  Π^   : (X:Set) → (X → Ty Γ) → Ty Γ
+  lam^ : ((x:X) → Tm Γ (B x)) ≅ Tm Γ (Π^ X B) : app^
+  Eq   : (A:Ty Γ) → Tm Γ A → Tm Γ A → Ty Γ
+  refl : (u = v) ≅ Tm Γ (Eq A u v) : reflect
+everything natural in Γ
+
+example signatures:
+- NAT = Nat : U, zero : El Nat, suc : Nat ⇒ El Nat                              (abbreviation a⇒B := Π a (B[p]))
+- NAT = ◇ ▹   U ▹       El q  ▹      q[p] ⇒ El (q[p])
+- INT = NAT ▹ q[p∘p] ⇒ El (q[p∘p]) ▹ Π (q[p³]) (Eq (q[p²]·(q[p]·q)) q) ▹ ...    (abbreviation t·u := (app t)[id,u])
+- MLTT = Con:U, Sub : Con⇒Con⇒U, Ty:Con⇒U, Tm:Π Con (Ty ⇒ U), ...                     
+- System Fω = Kind : U, Ty : Kind ⇒ U, * : El Kind, Tm : Ty·* ⇒ U, ...          (w/o contexts)
+- contextual CwF = Con : ℕ ⇒^ U, Sub : Π^(i,j:ℕ).Con i ⇒ Con j ⇒ U, ...         (abbreviation X ⇒^ B := Π^ X (_ ↦ B))
+- Russell universe = Ty : U, Tm : Ty ⇒ U, V : Ty, Eq U Ty (Tm·V), ...           (w/o contexts)
+- not possible: Tree:U, node : (ℕ ⇒^ El Tree) ⇒ El Tree
+                               \____________/
+                             not in Tm U, but Ty
+  
+- set model:
+  Con     = Set                algebra
+  Sub Δ Γ = Δ → Γ              map between algebras
+  Ty Γ    = Γ → Set            extension of algebra with an extra sort/op/eq
+  Tm Γ A  = (γ:Γ) → A γ        derivable stuff: in any algebra Γ, the extra sort/op/eq A is derivable
+  Γ ▹ A   = Σ Γ A              algebra with added extra sort/op/eq
+  Σ A B                        bundling multiple extra sort/op/eq s
+  U       = _ ↦ Set            carrier set
+  El a    = γ ↦ a γ            element of the carrier set
+  ...
+- log.pred.
+  Con     = (Γ:Set)         × (Γ∙:Γ→Set)
+  Sub Δ Γ = (γ:Sub Δ Γ)     × (γ∙ : Δ∙ δ₀ → Γ∙ (γ δ₀))
+  Ty Γ    = (A:Γ→Set)       × (A∙ : Γ∙ γ → A γ → Set)
+  Tm Γ A  = (a:(γ₀:Γ)→A γ₀) × (a∙ : (γ*:Γ∙ γ₀) → A∙ γ* (a γ₀))
+  U       = (_↦Set          , _ A ↦ A → Set)
+  ...
+- log.rel.
+  Con     = (Γ:Set)         × (Γ∙:Γ→Γ→Set)
+  Sub Δ Γ = (γ:Sub Δ Γ)     × (γ∙ : Δ∙ δ₀ δ₁ → Γ∙ (γ δ₀ δ₁))
+  Ty Γ    = (A:Γ→Set)       × (A∙ : Γ∙ γ₀ γ₁ → A γ₀ → A γ₁ → Set)
+  
+  U       = (_↦Set          , _ A₀ A₁ ↦ A₀ → A₁ → Set)
+  El a    = (γ↦a γ          , γ* x₀ x₁ ↦ a∙ γ* x₀ x₁)
+  
+  U       = (_↦Set          , _ A₀ A₁ ↦ A₀ → A₁)
+  El a    = (γ↦a γ          , γ* x₀ x₁ ↦ a∙ γ* x₀ = x₁)
+  ...
+- category model
+  Con     = category
+  Sub Δ Γ = Δ ⇒ Γ functor
+  Ty Γ    = displayed category over Γ
+  Tm Γ A  = Γ ⇒ A dependent functor (equivalent to section of Γ▹A)
+  U       = the category of sets
+  ...
+- flCwF model
+  Con     = flCwF = CwF with ⊤,Σ,Eq,K
+  Sub Δ Γ = Δ ⇒ Γ strict flCwF morphism
+  Ty Γ    = displayed flCwF
+  U       = flCwF of sets
+  ...
+** internal language of flCwF: induction vs. initiality
+Given a signature in ToS.Con, we obtain an flCwF, let's look at its
+components:
+
+Con     = set of models
+Sub Δ Γ = homomorphisms between models Δ and Γ
+Ty Γ    = dependent/displayed models over Γ
+Tm Γ A  = dependent homomorphisms
+K       = model ↦ trivially displayed model
+Γ ▹ A   = total model
+Γ ▹ K Δ = product of models
+Eq u v  = equality of sections / homomorphisms
+Σ A B   = dependent product of two dep. models
+
+Γ is initial                    <-->      Γ has dependent elimination
+
+ite : (Δ:Con)→Sub Γ Δ                     ind : (A:Ty Γ) → Tm Γ A
+uni : (δ:Sub Γ Δ) → δ = ite Δ
+
+(ite,uni)                       |-->      ind A := q[ite (Γ▹A)]
+                                                     \_______/
+                                                   : Sub Γ (Γ▹A)
+                                                   \__________/
+                                              : Tm Γ (A[p∘ite (Γ▹A)])
+                                                        \_________/
+                                                        = ite Γ = id
+                                                        ^uni    ^uni
+
+ite Δ := ind (K Δ)              <--|      ind
+uni δ :=
+  reflect
+    (ind (Eq (K Δ)
+             δ
+             (ind (K Δ))))
+** possibly infinitary GATs
+András Kovács thesis (2022)
+
+CwF (Con,Sub,Ty,Tm,...) equipped with:
+  U    : Ty Γ
+  El   : Tm Γ U → Ty Γ
+  Π    : (a:Tm Γ U) → Ty (Γ▹El a) → Ty Γ
+  lam  : Tm (Γ▹El a) B ≅ Tm Γ (Π a B) : app
+  Π^   : (X:Set) → (X → Ty Γ) → Ty Γ
+  lam^ : ((x:X) → Tm Γ (B x)) ≅ Tm Γ (Π^ X B) : app^
+  U closed under ⊤, Σ, extensional equality, X:Set-indexed products
+everything natural in Γ
+
+semantics:
+Con     := flCwF
+Sub Δ Γ := flCwF weak morphism (◇ and _▹_ preserved up to iso)
+Ty Γ    := split flcwf-isofibrations
+Tm Γ A  := weak flCwF section
+** applications, open questions
+- initial algebras = QIITs: for any GAT, the flCwF of models has an
+  initial model; this goes through the syntax of ToS
+- in András' thesis: coproducts, every signature morphism has a left
+  adjoint
+- Hugo Moeneclaey PhD thesis (2022): extension by section, the
+  forgetful functor has a right adjoint
+
+Some open questions:
+- a semantics which combines sort equations and U closed under Σ
+  - e.g. for defining semisimplicial types via Reedy fibrancy
+- ToS based semantics of ToS, tensor product of signatures
+  (Javad Najjarzadeh)
+- QIITs with definitional computation rules through ToS
