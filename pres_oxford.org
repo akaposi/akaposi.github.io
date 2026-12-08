@@ -17,11 +17,18 @@
 | β rules                                        | / morphism from the initial model              |
 | η rule                                         | uniqueness of the morphism from the init.model |
 | ind.princ/dep.elim                             | dep.morphism from the syntax to the dep.model  |
-| strict positivity                              | being algebraic                                |
+| strict positivity                              | only first order operations     |
+
+data Tree : Set           
+  node : Tree → Tree → Tree
+  leaf : Tree
+
+ite : (A:Set) → (A → A → A) → A → Tree → A
+  
 (type theoretic metatheory)
 ** 1,2-theories
 - theory / 1-theory:
-  - Peano natural numbers
+  - Peano natural numbers, binary trees
   - monoid, group, untyped combinator calculus
   - simply typed combinator calculus, category
   - untyped lambda calculus, MLTT
